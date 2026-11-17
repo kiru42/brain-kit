@@ -1,0 +1,12 @@
+#!/bin/sh
+# Brain commit prefix guard. The auto-done sweep counts commits starting with
+# "done" to decide when the daily dream runs, so any other prefix is invisible to it.
+# Allowed as is: done..., dream... (marks the last dream), project: create ..., Revert/Merge.
+# Anything else gets "done: " prepended.
+msg_file="$1"
+first=$(head -n 1 "$msg_file")
+case "$first" in
+  done*|dream*|"project: create"*|Revert*|Merge*|fixup!*|squash!*) exit 0 ;;
+esac
+tmp="$msg_file.tmp"
+{ printf 'done: %s\n' "$first"; tail -n +2 "$msg_file"; } > "$tmp" && mv "$tmp" "$msg_file"
